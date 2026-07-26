@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#2a0a0a">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+  <title>三国杀面杀台词器 Demo</title>
+</head>
+<body>
+  <div id="app">
+    <header class="top-bar">
+      <div class="brand">三國殺面殺台詞器</div>
+    </header>
+
+    <main class="card-area">
+      <div class="card-wrapper">
+        <div class="war-card" id="war-card">
+          <span class="corner-deco tl"></span>
+          <span class="corner-deco tr"></span>
+          <span class="corner-deco bl"></span>
+          <span class="corner-deco br"></span>
+          <div class="war-photo-placeholder" id="card-placeholder">
+            <div class="ribbon" id="card-ribbon">
+              <div class="ribbon-name" id="card-name">未识别</div>
+              <div class="ribbon-faction" id="card-faction">请放入武将卡</div>
+            </div>
+            <div class="placeholder-q" id="placeholder-q">?</div>
+          </div>
+          <img class="war-photo" id="card-photo" style="display:none" alt="武将照片">
+          <img class="war-photo" id="card-banner" src="cards/banner.jpg" alt="banner">
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="action-btn" id="scan-btn" style="display:none">自动识别卡片</button>
+        <button class="action-btn" id="manual-btn" style="display:none">手动选择武将</button>
+        <button class="action-btn reselect" id="reselect-btn" style="display:none">重新选择</button>
+      </div>
+    </main>
+
+    <section class="buttons" id="buttons-area">
+      <button class="btn disabled" data-key="skill1">
+        <span class="btn-main" id="btn-main-skill1">—</span>
+        <span class="btn-sub" id="btn-sub-skill1">技能一</span>
+      </button>
+      <button class="btn disabled" data-key="skill2">
+        <span class="btn-main" id="btn-main-skill2">—</span>
+        <span class="btn-sub" id="btn-sub-skill2">技能二</span>
+      </button>
+      <button class="btn disabled" data-key="skill3">
+        <span class="btn-main" id="btn-main-skill3">—</span>
+        <span class="btn-sub" id="btn-sub-skill3">技能三</span>
+      </button>
+      <button class="btn death disabled" data-key="die">
+        <span class="btn-main">阵 亡</span>
+        <span class="btn-sub">DEATH</span>
+      </button>
+    </section>
+
+    <div id="manual-modal" class="modal" style="display:none">
+      <div class="modal-content">
+        <h2>选择武将</h2>
+        <div class="general-list" id="general-list"></div>
+        <button class="modal-close" id="modal-close">关闭</button>
+      </div>
+    </div>
+
+    <div id="notice-modal" class="modal" style="display:none">
+      <div class="modal-content">
+        <h2>提示</h2>
+        <div class="notice-text" id="notice-text">功能开发中</div>
+        <button class="modal-close" id="notice-close">确定</button>
+      </div>
+    </div>
+
+    <div id="loading" class="loading">
+      <div class="loading-spinner"></div>
+      <div class="loading-text">正在准备中...</div>
+    </div>
+  </div>
+
+  <script src="js/generals.js"></script>
+  <script src="js/skill-names.js"></script>
+  <script src="js/dhash.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

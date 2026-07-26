@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>三国杀面杀语音台 - 三国风</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; font-family: -apple-system, "STKaiti", "KaiTi", "楷体", "PingFang SC", serif; }
+  body {
+    background:
+      radial-gradient(ellipse at top, #4a1010 0%, transparent 50%),
+      radial-gradient(ellipse at bottom, #1a0808 0%, transparent 50%),
+      #2a0a0a;
+    color: #f0e0c0;
+    display: flex; flex-direction: column;
+  }
+
+  /* 顶部 */
+  .top-bar {
+    padding: 12px 16px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, transparent 100%);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand {
+    font-family: "STKaiti", "KaiTi", "楷体", serif;
+    font-size: 18px; font-weight: bold;
+    color: #d4a574;
+    letter-spacing: 4px;
+    text-shadow: 0 0 10px rgba(212, 165, 116, 0.4);
+  }
+  .top-pill {
+    display: flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 999px;
+    background: rgba(212, 165, 116, 0.15);
+    border: 1px solid rgba(212, 165, 116, 0.3);
+    font-size: 11px;
+    color: #d4a574;
+    font-family: -apple-system, sans-serif;
+  }
+  .top-pill .dot {
+    width: 6px; height: 6px; border-radius: 50%; background: #d4a574;
+    box-shadow: 0 0 8px #d4a574;
+  }
+
+  /* 武将卡区 */
+  .card-area {
+    flex: 1;
+    padding: 16px;
+    display: flex; flex-direction: column; gap: 16px;
+    align-items: center;
+  }
+  .card-wrapper {
+    position: relative;
+    width: 220px; height: 300px;
+    perspective: 1000px;
+  }
+  .war-card {
+    width: 100%; height: 100%;
+    background:
+      linear-gradient(180deg, rgba(212, 165, 116, 0.1) 0%, transparent 30%),
+      linear-gradient(135deg, #4a1f0f 0%, #2a0a0a 50%, #1a0505 100%);
+    border: 2px solid #d4a574;
+    border-radius: 6px;
+    box-shadow:
+      0 8px 30px rgba(0,0,0,0.6),
+      inset 0 0 30px rgba(212, 165, 116, 0.1);
+    position: relative;
+    overflow: hidden;
+  }
+  .war-card::before {
+    content: '';
+    position: absolute; inset: 6px;
+    border: 1px solid rgba(212, 165, 116, 0.3);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+  .war-card .ribbon {
+    position: absolute; top: 14px; left: 0; right: 0;
+    text-align: center;
+    font-family: "STKaiti", "KaiTi", "楷体", serif;
+  }
+  .ribbon-name {
+    font-size: 36px; font-weight: bold;
+    color: #d4a574;
+    letter-spacing: 12px;
+    padding-left: 12px; /* 补偿 letter-spacing */
+    text-shadow:
+      0 0 10px rgba(212, 165, 116, 0.6),
+      2px 2px 4px rgba(0,0,0,0.8);
+  }
+  .ribbon-faction {
+    margin-top: 6px;
+    font-size: 12px; letter-spacing: 4px;
+    color: #d4a574;
+    opacity: 0.7;
+    font-family: -apple-system, sans-serif;
+  }
+  .war-portrait {
+    position: absolute;
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 100px; height: 100px;
+    background: radial-gradient(circle, #d4a574 0%, #8b6914 100%);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 56px;
+    box-shadow:
+      0 0 30px rgba(212, 165, 116, 0.4),
+      inset 0 -4px 8px rgba(0,0,0,0.3);
+    border: 3px solid rgba(212, 165, 116, 0.5);
+  }
+  .war-skills {
+    position: absolute; bottom: 18px; left: 0; right: 0;
+    text-align: center;
+    font-size: 13px;
+    color: #d4a574;
+    letter-spacing: 6px;
+    font-family: "STKaiti", "KaiTi", "楷体", serif;
+  }
+  .corner-deco {
+    position: absolute; width: 24px; height: 24px;
+    border-color: #d4a574; border-style: solid; border-width: 0;
+    opacity: 0.8;
+  }
+  .corner-deco.tl { top: 14px; left: 14px; border-top-width: 2px; border-left-width: 2px; }
+  .corner-deco.tr { top: 14px; right: 14px; border-top-width: 2px; border-right-width: 2px; }
+  .corner-deco.bl { bottom: 14px; left: 14px; border-bottom-width: 2px; border-left-width: 2px; }
+  .corner-deco.br { bottom: 14px; right: 14px; border-bottom-width: 2px; border-right-width: 2px; }
+
+  /* 状态卡片 */
+  .status-row {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(212, 165, 116, 0.2);
+    border-radius: 8px;
+  }
+  .status-info {
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .status-name {
+    font-family: "STKaiti", "KaiTi", "楷体", serif;
+    font-size: 22px; color: #d4a574; font-weight: bold;
+    letter-spacing: 4px;
+  }
+  .status-meta { font-size: 11px; color: #999; font-family: -apple-system, sans-serif; letter-spacing: 1px; }
+  .hp-row { display: flex; gap: 6px; }
+  .hp-heart {
+    width: 24px; height: 22px;
+    position: relative;
+    color: #d44;
+    font-size: 22px;
+    line-height: 22px;
+  }
+  .hp-heart.empty { color: #555; }
+
+  /* 4 按钮 */
+  .buttons {
+    padding: 12px 16px 24px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .btn {
+    height: 60px;
+    border: 1.5px solid rgba(212, 165, 116, 0.5);
+    border-radius: 6px;
+    background: linear-gradient(180deg, rgba(74, 31, 15, 0.6) 0%, rgba(42, 10, 10, 0.8) 100%);
+    color: #d4a574;
+    font-size: 17px; font-weight: bold;
+    font-family: "STKaiti", "KaiTi", "楷体", serif;
+    letter-spacing: 4px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+  .btn:active {
+    transform: scale(0.97);
+    background: linear-gradient(180deg, #d4a574 0%, #8b6914 100%);
+    color: #1a0505;
+  }
+  .btn.disabled { opacity: 0.3; }
+  .btn-sub {
+    font-size: 9px; opacity: 0.7; font-weight: normal;
+    font-family: -apple-system, sans-serif; letter-spacing: 1px;
+    margin-top: 1px;
+  }
+  .btn.death { border-color: rgba(180, 60, 60, 0.6); color: #d86060; }
+  .btn.death:active { background: linear-gradient(180deg, #d86060 0%, #8b1c1c 100%); color: #fff; }
+</style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="brand">三 國 殺</div>
+    <div class="top-pill">
+      <span class="dot"></span>
+      <span>已识别</span>
+    </div>
+  </div>
+
+  <div class="card-area">
+    <div class="card-wrapper">
+      <div class="war-card">
+        <span class="corner-deco tl"></span>
+        <span class="corner-deco tr"></span>
+        <span class="corner-deco bl"></span>
+        <span class="corner-deco br"></span>
+        <div class="ribbon">
+          <div class="ribbon-name">关 羽</div>
+          <div class="ribbon-faction">蜀 · SHU</div>
+        </div>
+        <div class="war-portrait">⚔</div>
+        <div class="war-skills">武 圣 · 武 神</div>
+      </div>
+    </div>
+
+    <div class="status-row">
+      <div class="status-info">
+        <div class="status-name">关 羽</div>
+        <div class="status-meta">SHU · 4 HP</div>
+      </div>
+      <div class="hp-row">
+        <span class="hp-heart">♥</span>
+        <span class="hp-heart">♥</span>
+        <span class="hp-heart">♥</span>
+        <span class="hp-heart">♥</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button class="btn">
+      技 能 一
+      <span class="btn-sub">武圣</span>
+    </button>
+    <button class="btn">
+      技 能 二
+      <span class="btn-sub">武神</span>
+    </button>
+    <button class="btn disabled">
+      技 能 三
+      <span class="btn-sub">—</span>
+    </button>
+    <button class="btn death">
+      阵 亡
+      <span class="btn-sub">DEATH</span>
+    </button>
+  </div>
+</body>
+</html>

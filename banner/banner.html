@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Banner</title>
+<style>
+:root {
+  --color-bg: #2a0a0a;
+  --color-gold: #d4a574;
+  --color-gold-dark: #8b6914;
+  --color-blood: #d86060;
+  --color-text: #f0e0c0;
+  --font-display: "STKaiti", "KaiTi", "楷体", serif;
+  --font-body: -apple-system, "PingFang SC", sans-serif;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { background: #000; font-family: var(--font-body); }
+
+.banner {
+  width: 750px;
+  height: 420px;
+  position: relative;
+  overflow: hidden;
+  border: 3px solid var(--color-gold);
+  box-shadow: inset 0 0 60px rgba(212,165,116,0.12), inset 0 0 0 1px rgba(212,165,116,0.4);
+}
+
+/* 左侧主题图（含人脸） */
+.hero-image {
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  background-image: url('source.jpg');
+  background-size: 60% 100%;        /* 图片占左 60%，不缩放太大 */
+  background-position: left center;  /* 图片贴左对齐 */
+  background-repeat: no-repeat;
+}
+
+/* 右侧红色装饰遮罩（让文字更醒目） */
+.right-mask {
+  position: absolute;
+  right: 0; top: 0;
+  width: 45%; height: 100%;
+  background: linear-gradient(90deg,
+    rgba(42,10,10,0) 0%,
+    rgba(42,10,10,0.65) 30%,
+    rgba(42,10,10,0.95) 60%,
+    rgba(42,10,10,1) 100%);
+}
+
+/* 整体背景渐变（让红黑更突出） */
+.banner::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at right, rgba(74,16,16,0.4) 0%, transparent 70%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* 四角金边装饰 */
+.corner {
+  position: absolute; width: 40px; height: 40px;
+  border-color: var(--color-gold); border-style: solid; border-width: 0;
+  opacity: 0.9;
+  z-index: 3;
+}
+.corner.tl { top: 16px; left: 16px; border-top-width: 3px; border-left-width: 3px; }
+.corner.tr { top: 16px; right: 16px; border-top-width: 3px; border-right-width: 3px; }
+.corner.bl { bottom: 16px; left: 16px; border-bottom-width: 3px; border-left-width: 3px; }
+.corner.br { bottom: 16px; right: 16px; border-bottom-width: 3px; border-right-width: 3px; }
+
+/* 右侧文字块 */
+.text-block {
+  position: absolute;
+  right: 50px; top: 50%;
+  transform: translateY(-50%);
+  text-align: right;
+  font-family: var(--font-display);
+  z-index: 2;
+}
+.subtitle {
+  font-size: 20px;
+  color: var(--color-gold);
+  opacity: 0.8;
+  letter-spacing: 8px;
+  margin-bottom: 6px;
+  font-family: var(--font-body);
+  font-weight: 300;
+}
+.main-title {
+  font-size: 56px;
+  font-weight: bold;
+  color: var(--color-gold);
+  letter-spacing: 6px;
+  text-shadow:
+    0 0 24px rgba(212,165,116,0.7),
+    2px 2px 4px rgba(0,0,0,0.9);
+  line-height: 1.1;
+  margin-bottom: 12px;
+}
+.main-title .accent {
+  color: var(--color-blood);
+  text-shadow: 0 0 24px rgba(216,96,96,0.7);
+}
+.tagline {
+  font-size: 13px;
+  color: var(--color-text);
+  opacity: 0.6;
+  letter-spacing: 3px;
+  font-family: var(--font-body);
+  margin-top: 8px;
+}
+
+/* By Sai 右下角 */
+.signature {
+  position: absolute;
+  right: 24px; bottom: 18px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 2px;
+  color: rgba(212,165,116,0.7);
+  font-style: italic;
+  z-index: 3;
+}
+</style>
+</head>
+<body>
+<div class="banner">
+  <div class="hero-image"></div>
+  <div class="right-mask"></div>
+
+  <span class="corner tl"></span>
+  <span class="corner tr"></span>
+  <span class="corner bl"></span>
+  <span class="corner br"></span>
+
+  <div class="text-block">
+    <div class="subtitle">三 國 殺</div>
+    <div class="main-title">
+      <span class="accent">面</span>殺台詞器
+    </div>
+    <div class="tagline">三國殺桌遊 · 沉浸式語音體驗</div>
+  </div>
+
+  <div class="signature">By Sai</div>
+</div>
+</body>
+</html>

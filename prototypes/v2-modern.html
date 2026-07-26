@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>三国杀面杀语音台 - 现代极简版</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; font-family: -apple-system, "SF Pro", "PingFang SC", sans-serif; }
+  body {
+    background: #0f1115;
+    color: #e8e8e8;
+    display: flex; flex-direction: column;
+  }
+
+  .status-bar {
+    height: 32px; padding: 0 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(20px);
+    font-size: 13px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .status-bar .title { font-weight: 600; letter-spacing: 0.5px; }
+  .status-bar .live {
+    display: flex; align-items: center; gap: 6px;
+    color: #4ade80; font-size: 11px;
+  }
+  .live-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: #4ade80;
+    box-shadow: 0 0 8px #4ade80;
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse { 0%,100% {opacity:1;} 50% {opacity:0.4;} }
+
+  /* 摄像头 - 现代版 */
+  .camera-area {
+    height: 36%; position: relative; overflow: hidden;
+    background: #000;
+  }
+  .camera-detected {
+    width: 100%; height: 100%;
+    background: linear-gradient(135deg, #1a1f2e 0%, #0a0e1a 100%);
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .detected-frame {
+    position: relative;
+    width: 180px; height: 240px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(74, 222, 128, 0.05) 0%, rgba(74, 222, 128, 0.02) 100%);
+    border: 1.5px solid rgba(74, 222, 128, 0.4);
+    box-shadow: 0 0 40px rgba(74, 222, 128, 0.15);
+  }
+  .detected-frame::before {
+    content: '';
+    position: absolute; inset: -2px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(74, 222, 128, 0.5), transparent, rgba(74, 222, 128, 0.5));
+    z-index: -1;
+    opacity: 0.4;
+  }
+  .card-name {
+    position: absolute; top: 24px; left: 0; right: 0;
+    text-align: center;
+    font-size: 28px; font-weight: 700;
+    color: #fff;
+    letter-spacing: 6px;
+  }
+  .card-portrait {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #4ade80 0%, #166534 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 40px;
+    box-shadow: 0 0 30px rgba(74, 222, 128, 0.5);
+  }
+  .card-skills {
+    position: absolute; bottom: 20px; left: 0; right: 0;
+    text-align: center; font-size: 11px;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 2px;
+  }
+  .corner {
+    position: absolute; width: 24px; height: 24px;
+    border-color: #4ade80; border-style: solid; border-width: 0;
+  }
+  .corner.tl { top: -8px; left: -8px; border-top-width: 2.5px; border-left-width: 2.5px; border-top-left-radius: 6px; }
+  .corner.tr { top: -8px; right: -8px; border-top-width: 2.5px; border-right-width: 2.5px; border-top-right-radius: 6px; }
+  .corner.bl { bottom: -8px; left: -8px; border-bottom-width: 2.5px; border-left-width: 2.5px; border-bottom-left-radius: 6px; }
+  .corner.br { bottom: -8px; right: -8px; border-bottom-width: 2.5px; border-right-width: 2.5px; border-bottom-right-radius: 6px; }
+
+  /* 信息区 */
+  .info-area {
+    padding: 16px;
+    display: flex; flex-direction: column; gap: 12px;
+    flex: 1;
+  }
+  .info-row {
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 12px 16px;
+  }
+  .info-tag {
+    font-size: 11px; padding: 3px 10px;
+    background: rgba(74, 222, 128, 0.15);
+    color: #4ade80;
+    border-radius: 999px;
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+  .info-name { font-size: 20px; font-weight: 700; }
+  .info-meta { font-size: 12px; color: #888; }
+  .hp-display {
+    display: flex; gap: 4px;
+  }
+  .hp {
+    width: 22px; height: 22px;
+    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+    border-radius: 4px;
+    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.4);
+  }
+
+  /* 按钮区 - 现代玻璃 */
+  .buttons {
+    padding: 12px 16px 28px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .btn {
+    height: 72px;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(20px);
+    color: #fff;
+    font-size: 16px; font-weight: 600;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+    gap: 2px;
+  }
+  .btn:active {
+    transform: scale(0.96);
+    background: rgba(74, 222, 128, 0.2);
+    border-color: rgba(74, 222, 128, 0.5);
+  }
+  .btn.disabled { opacity: 0.25; }
+  .btn-sub { font-size: 10px; opacity: 0.5; font-weight: 400; letter-spacing: 1px; }
+
+  /* 阵亡按钮 - 红色强调 */
+  .btn.death { border-color: rgba(239, 68, 68, 0.3); }
+  .btn.death:active { background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.5); }
+</style>
+</head>
+<body>
+  <div class="status-bar">
+    <span class="title">三国杀 · 语音台</span>
+    <span class="live"><span class="live-dot"></span>已识别</span>
+  </div>
+
+  <div class="camera-area">
+    <div class="camera-detected">
+      <div class="detected-frame">
+        <span class="corner tl"></span>
+        <span class="corner tr"></span>
+        <span class="corner bl"></span>
+        <span class="corner br"></span>
+        <div class="card-name">关羽</div>
+        <div class="card-portrait">⚔</div>
+        <div class="card-skills">武 圣 · 武 神</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-area">
+    <div class="info-row">
+      <span class="info-tag">✓ 已识别</span>
+      <div class="info-name">关羽</div>
+      <div class="info-meta">蜀 · 4血</div>
+    </div>
+    <div class="info-row">
+      <div class="info-meta">体力值</div>
+      <div class="hp-display">
+        <div class="hp"></div>
+        <div class="hp"></div>
+        <div class="hp"></div>
+        <div class="hp"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button class="btn">
+      技能 1
+      <span class="btn-sub">武圣</span>
+    </button>
+    <button class="btn">
+      技能 2
+      <span class="btn-sub">武神</span>
+    </button>
+    <button class="btn disabled">
+      技能 3
+      <span class="btn-sub">—</span>
+    </button>
+    <button class="btn death">
+      阵亡
+      <span class="btn-sub">DEATH</span>
+    </button>
+  </div>
+</body>
+</html>

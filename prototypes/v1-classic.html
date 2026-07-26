@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>三国杀面杀语音台 - 原型 v1（古典风格）</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  body {
+    background: linear-gradient(180deg, #2c1810 0%, #1a0e08 100%);
+    color: #f0e4c9;
+    display: flex; flex-direction: column;
+  }
+
+  /* 顶部状态栏 */
+  .status-bar {
+    height: 28px; padding: 0 12px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(0,0,0,0.4); font-size: 12px;
+  }
+  .status-bar .left { color: #c9a76b; }
+  .status-bar .right { color: #888; }
+
+  /* 摄像头预览区 */
+  .camera-area {
+    height: 38%; position: relative; overflow: hidden;
+    background: #000;
+    border-bottom: 2px solid #c9a76b;
+  }
+  .camera-placeholder {
+    width: 100%; height: 100%;
+    background: linear-gradient(135deg, #3a2418 0%, #1a0e08 100%);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 12px;
+  }
+  .camera-icon {
+    width: 60px; height: 60px;
+    border: 2px dashed #c9a76b; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; color: #c9a76b;
+  }
+  .camera-hint { color: #c9a76b; font-size: 14px; opacity: 0.8; }
+  .camera-scan-line {
+    position: absolute; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, #c9a76b, transparent);
+    box-shadow: 0 0 10px #c9a76b;
+    animation: scan 2s linear infinite;
+  }
+  @keyframes scan {
+    0%   { top: 0; }
+    50%  { top: calc(100% - 2px); }
+    100% { top: 0; }
+  }
+  .scan-corner {
+    position: absolute; width: 30px; height: 30px;
+    border-color: #c9a76b; border-style: solid; border-width: 0;
+  }
+  .scan-corner.tl { top: 20px; left: 20px; border-top-width: 3px; border-left-width: 3px; }
+  .scan-corner.tr { top: 20px; right: 20px; border-top-width: 3px; border-right-width: 3px; }
+  .scan-corner.bl { bottom: 20px; left: 20px; border-bottom-width: 3px; border-left-width: 3px; }
+  .scan-corner.br { bottom: 20px; right: 20px; border-bottom-width: 3px; border-right-width: 3px; }
+
+  /* 武将信息区 */
+  .general-info {
+    flex: 1; padding: 16px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .general-card {
+    background: linear-gradient(135deg, #3a2418 0%, #2c1810 100%);
+    border: 1px solid #c9a76b;
+    border-radius: 8px;
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+  .general-avatar {
+    width: 60px; height: 60px;
+    background: radial-gradient(circle, #c9a76b 0%, #8b6914 100%);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; font-weight: bold; color: #1a0e08;
+  }
+  .general-meta { flex: 1; }
+  .general-name { font-size: 22px; font-weight: bold; color: #c9a76b; }
+  .general-title { font-size: 12px; color: #888; margin-top: 2px; }
+  .general-hp {
+    display: flex; gap: 4px;
+  }
+  .hp-heart { color: #d44; font-size: 18px; }
+
+  /* 识别状态 */
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 12px;
+    font-size: 11px;
+    background: rgba(201, 167, 107, 0.2);
+    color: #c9a76b;
+  }
+  .pulse-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #c9a76b;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.3; }
+  }
+
+  /* 4 按钮区 */
+  .buttons {
+    padding: 16px; padding-bottom: 24px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+  .btn {
+    height: 64px;
+    border: 2px solid #c9a76b;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #3a2418 0%, #2c1810 100%);
+    color: #c9a76b;
+    font-size: 18px; font-weight: bold;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.4), inset 0 1px 0 rgba(201, 167, 107, 0.2);
+    transition: transform 0.1s;
+    user-select: none;
+  }
+  .btn:active {
+    transform: scale(0.96);
+    background: linear-gradient(180deg, #c9a76b 0%, #8b6914 100%);
+    color: #1a0e08;
+  }
+  .btn.disabled { opacity: 0.35; }
+  .btn-sub { font-size: 10px; opacity: 0.7; margin-top: 2px; }
+</style>
+</head>
+<body>
+  <div class="status-bar">
+    <span class="left">三国杀·面杀语音台</span>
+    <span class="right">● 待机</span>
+  </div>
+
+  <div class="camera-area">
+    <div class="camera-placeholder">
+      <div class="camera-icon">📷</div>
+      <div class="camera-hint">将武将卡放入框内</div>
+    </div>
+    <div class="camera-scan-line"></div>
+    <div class="scan-corner tl"></div>
+    <div class="scan-corner tr"></div>
+    <div class="scan-corner bl"></div>
+    <div class="scan-corner br"></div>
+  </div>
+
+  <div class="general-info">
+    <div class="status-pill">
+      <div class="pulse-dot"></div>
+      <span>等待识别武将...</span>
+    </div>
+
+    <div class="general-card">
+      <div class="general-avatar">?</div>
+      <div class="general-meta">
+        <div class="general-name">未识别</div>
+        <div class="general-title">识别后可使用技能</div>
+      </div>
+      <div class="general-hp">
+        <span class="hp-heart">♡</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button class="btn disabled">
+      技能 1
+      <span class="btn-sub">SKILL 1</span>
+    </button>
+    <button class="btn disabled">
+      技能 2
+      <span class="btn-sub">SKILL 2</span>
+    </button>
+    <button class="btn disabled">
+      技能 3
+      <span class="btn-sub">SKILL 3</span>
+    </button>
+    <button class="btn disabled" style="border-color:#a33; color:#d55;">
+      阵亡
+      <span class="btn-sub">DEATH</span>
+    </button>
+  </div>
+</body>
+</html>
