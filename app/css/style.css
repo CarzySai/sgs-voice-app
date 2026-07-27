@@ -13,6 +13,10 @@
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html, body { height:100%; overflow:hidden; font-family:var(--font-body); }
 body {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
   background: radial-gradient(ellipse at top, #4a1010 0%, transparent 50%),
               radial-gradient(ellipse at bottom, #1a0808 0%, transparent 50%),
               #2a0a0a;
